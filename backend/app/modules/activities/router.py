@@ -45,6 +45,12 @@ async def get_activities(
     )
 
 
+@router.get("/categories", response_model=list[str])
+async def get_categories(
+        service: ActivityService = Depends(get_activity_service)
+):
+    return await service.get_categories()
+
 @router.get(
     "/{activity_id}",
     response_model=ActivityResponse
@@ -67,3 +73,4 @@ async def get_activity(
         )
 
     return activity
+

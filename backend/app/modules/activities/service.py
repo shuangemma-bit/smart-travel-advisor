@@ -27,3 +27,7 @@ class ActivityService:
         return await self.repository.get_by_id(
             activity_id
         )
+
+    async def get_categories(self):
+
+        return await self.repository.get_categories()

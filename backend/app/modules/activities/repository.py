@@ -36,4 +36,13 @@ class ActivityRepository:
             if item["id"] == activity_id:
                 return item
 
+    async def get_categories(self):
+
+        return sorted(
+            {
+                item["category"] for item in activities
+            }
+        )
+
+
         return None
