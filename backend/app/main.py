@@ -3,6 +3,9 @@ from app.core.config import settings
 from app.modules.activities.router import (
     router as activity_router
 )
+from app.modules.chat_threads.router import (
+    router as chat_threads_router
+)
 
 
 app = FastAPI(
@@ -12,6 +15,7 @@ app = FastAPI(
 )
 
 app.include_router(activity_router)
+app.include_router(chat_threads_router)
 
 @app.get("/healthy")
 async def healthy():

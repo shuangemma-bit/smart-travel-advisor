@@ -8,7 +8,8 @@ from fastapi import (
 from .schemas import ActivityResponse
 from .service import ActivityService
 from .repository import ActivityRepository
-
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.infra.database import get_session
 
 router = APIRouter(
     prefix="/api/v1/activities",
@@ -16,9 +17,9 @@ router = APIRouter(
 )
 
 
-def get_activity_service():
+def get_activity_service(session: AsyncSession = Depends(get_session)):
 
-    repository = ActivityRepository()
+    repository = ActivityRepository(session)
 
     return ActivityService(repository)
 
