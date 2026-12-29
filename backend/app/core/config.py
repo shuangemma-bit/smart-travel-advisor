@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     db_name: str
     db_user: str
     db_password: str
+    jwt_secret: str
+    jwt_expire_minutes: int = 30
+    deepseek_api_key: str
+    llm_model: str = "deepseek-flash"
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",

@@ -10,6 +10,8 @@ from .service import ActivityService
 from .repository import ActivityRepository
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.infra.database import get_session
+from typing import Literal
+
 
 router = APIRouter(
     prefix="/api/v1/activities",
@@ -30,19 +32,35 @@ def get_activity_service(session: AsyncSession = Depends(get_session)):
 )
 async def get_activities(
     category: str | None = None,
+    location: str |None = None,
+    min_price: int |None = Query(default=None, ge=0),
     max_price: int | None = Query(default=None, ge=0),
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=10, ge=1, le=100),
+    sort: Literal["id","price_asc","price_desc"] = "id",
     service: ActivityService = Depends(
         get_activity_service
     )
 ):
 
+    if(
+        min_price is not None
+        and max_price is not None
+        and min_price > max_price
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Invalid price range"
+        )
+
     return await service.list_activities(
-        category,
-        max_price,
-        skip,
-        limit
+        category = category,
+        location=location,
+        min_price=min_price,
+        max_price=max_price,
+        skip=skip,
+        limit=limit,
+        sort=sort
     )
 
 

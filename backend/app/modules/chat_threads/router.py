@@ -1,4 +1,5 @@
 from uuid import UUID
+from app.middleware.auth import CurrentUser
 
 from fastapi import (
     APIRouter,
@@ -40,10 +41,10 @@ def get_service(
              status_code=201)
 async def create_thread(
         request: ChatThreadCreate,
-        user_id: int = Header(..., alias="x-user-id",gt=0),
+        user: CurrentUser,
         service: ChatThreadService =Depends(get_service)
 ):
-    thread = await service.create(user_id, request.title)
+    thread = await service.create(user.id, request.title)
 
     if thread is None:
         raise HTTPException(
@@ -59,7 +60,7 @@ router.get(
     response_model=list[ChatThreadResponse]
 )
 async def list_threads(
-        user_id: int = Header(..., alias="x-user-id",gt=0),
+        user_id: CurrentUser,
         service: ChatThreadService = Depends(get_service)
 ):
     return await service.list_threads(user_id)
@@ -72,11 +73,11 @@ router.patch(
 async def rename_thread(
         thread_id: UUID,
         request: ChatThreadUpdate,
-        user_id: int = Header(..., alias="x-user-id", gt=0),
+        user: CurrentUser,
         service: ChatThreadService=Depends(get_service)
 ):
     thread = await service.rename(
-        thread_id, user_id, request.title
+        thread_id, user.id, request.title
     )
 
     if thread is None:
@@ -94,11 +95,11 @@ router.delete(
 )
 async def delete_thread(
         thread_id: UUID,
-        user_id: int = Header(...,alias="x-user-id",gt=0),
+        user: CurrentUser,
         service: ChatThreadService= Depends(get_service)
 ):
     success = await service.delete(
-        thread_id, user_id
+        thread_id, user.id
     )
 
     if not success:

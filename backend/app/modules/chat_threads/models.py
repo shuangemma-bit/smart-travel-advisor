@@ -1,11 +1,19 @@
 from uuid import UUID, uuid4
 from datetime import datetime
-from sqlalchemy import String, ForeignKey, DateTime, func
+from sqlalchemy import String, ForeignKey, DateTime, func,Index
 from sqlalchemy.orm import Mapped, mapped_column
 from app.common.models import Base
 
 class ChatThread(Base):
     __tablename__ = "chat_threads"
+
+    __table_args__ = (
+        Index(
+            "ix_chat_threads_user_updated",
+            "user_id",
+            "updated_at"
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(
         primary_key=True,

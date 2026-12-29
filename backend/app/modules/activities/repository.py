@@ -1,8 +1,7 @@
 #数据查询
-
 from .data import activities
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, result
 from .models import Activity
 
 class ActivityRepository:
@@ -15,30 +14,56 @@ class ActivityRepository:
         category,
         max_price,
         skip,
-        limit
+        limit,
+        location=None,
+        min_price=None,
+            sort="id"
     ):
 
-        stmt = select(Activity)
+        #保存查询条件
+        conditions= []
 
         if category:
-            stmt = stmt.where(
+            conditions.append(
                 Activity.category == category
             )
 
-        if max_price is not None:
-            stmt = stmt.where(
-                Activity.price_aud <= max_price
+        if location:
+            conditions.append(
+                Activity.location == location
             )
 
-        stmt = stmt.order_by(Activity.id)
+        if min_price is not None:
+            conditions.append(
+                Activity.price_aud >=min_price
+            )
+
+        if max_price is not None:
+            conditions.append(
+                Activity.price_aud <=max_price
+            )
+
+        stmt = select(Activity).where(*conditions)
+
+        if sort == "price_asc":
+            stmt = stmt.order_by(
+                Activity.price_aud.asc(),
+        Activity.id.asc()
+            )
+        elif sort == "price_desc":
+            stmt = stmt.order_by(
+                Activity.price_aud.desc(),
+                Activity.id.asc()
+            )
+        else:
+            stmt = stmt.order_by(Activity.id)
+
         stmt = stmt.offset(skip).limit(limit)
 
         result = await self.session.scalar(stmt)
 
-        return  result.all()
+        return result.all()
 
-        #跳过前skip条，取后面skip+limit条。
-        return result[skip:skip + limit]
 
     async def get_by_id(self, activity_id: int):
 

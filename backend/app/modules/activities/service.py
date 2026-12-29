@@ -13,13 +13,19 @@ class ActivityService:
         category,
         max_price,
         skip,
-        limit
+        limit,
+        location=None,
+        min_price=None,
+        sort="id"
     ):
         return await self.repository.list_activities(
-            category,
-            max_price,
-            skip,
-            limit
+            category = category,
+            max_price = max_price,
+            skip= skip,
+            limit =limit,
+            location=location,
+            min_price=min_price,
+            sort=sort
         )
 
     async def get_activity(self, activity_id: int):
